@@ -744,44 +744,30 @@ Wait for user approval before generation.
 
 **Output:** `{Name}_{Company}_{Role}_Resume.md`
 
-**4.2 DOCX Generation:**
+**4.2 DOCX Generation (always):**
 
-**Use document-skills:docx:**
+Read `skills/resume-tailoring/docx-generation-reference.md` for the authoritative python-docx helpers (imports, margins, fonts, OOXML hyperlink helper, section separator, role header, bullets, skill rows, education lines, document structure order).
 
-```
-REQUIRED SUB-SKILL: Use document-skills:docx
+Use the skill-local venv: `<skill_dir>/.venv/bin/python <script>`, where `<skill_dir>` is the directory containing this SKILL.md. Bootstrap if missing:
 
-Create Word document with:
-- Professional fonts (Calibri 11pt body, 12pt headers)
-- Proper spacing (single within sections, space between)
-- Clean bullet formatting (proper numbering config, NOT unicode)
-- Header with contact information
-- Appropriate margins (0.5-1 inch)
-- Bold/italic emphasis (company names, titles, dates)
-- Page breaks if 2-page resume
-
-See docx skill documentation for:
-- Paragraph and TextRun structure
-- Numbering configuration for bullets
-- Heading levels and styles
-- Spacing and margins
+```bash
+uv venv <skill_dir>/.venv --seed
+<skill_dir>/.venv/bin/pip install python-docx
 ```
 
-**Output:** `{Name}_{Company}_{Role}_Resume.docx`
+**Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.docx`
 
-**4.3 PDF Generation (Optional):**
+**4.3 PDF Generation (always):**
 
-**If user requests PDF:**
+Convert DOCX → PDF with LibreOffice headless. Single direct command, no fallback engine, no searchable check:
 
-```
-OPTIONAL SUB-SKILL: Use document-skills:pdf
-
-Convert DOCX to PDF OR generate directly
-Ensure formatting preservation
-Professional appearance for direct submission
+```bash
+libreoffice --headless --convert-to pdf --outdir {outputs} {outputs}/{Name}_{Company}_{Role}_Resume.docx
 ```
 
-**Output:** `{Name}_{Company}_{Role}_Resume.pdf`
+If LibreOffice is not installed, instruct the user to install it (`sudo apt install libreoffice` / `brew install --cask libreoffice` / `sudo dnf install libreoffice`) and keep the DOCX in place.
+
+**Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.pdf`
 
 **4.4 Generation Summary Report:**
 
