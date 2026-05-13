@@ -10,6 +10,14 @@ Thumbs.db
 test-outputs/
 *.test.md
 
+# Resume tailoring runtime (project-local)
+resumes/
+outputs/
+
+# Skill-local Python venv (auto-created for DOCX generation)
+.venv/
+skills/resume-tailoring/.venv/
+
 # Temporary files
 *.tmp
 *.bak
