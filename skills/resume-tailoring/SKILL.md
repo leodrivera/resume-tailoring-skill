@@ -769,74 +769,14 @@ If LibreOffice is not installed, instruct the user to install it (`sudo apt inst
 
 **Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.pdf`
 
-**4.4 Generation Summary Report:**
-
-**Create metadata file:**
-
-```markdown
-# Resume Generation Report
-**{Role} at {Company}**
-
-**Date Generated:** {timestamp}
-
-## Target Role Summary
-- Company: {Company}
-- Position: {Role}
-- IC Level: {If known}
-- Focus Areas: {Key areas}
-
-## Success Profile Summary
-- Key Requirements: {top 5}
-- Cultural Fit Signals: {themes}
-- Risk Factors Addressed: {mitigations}
-
-## Content Mapping Summary
-- Total bullets: {N}
-- Direct matches: {N} ({percentage}%)
-- Transferable: {N} ({percentage}%)
-- Adjacent: {N} ({percentage}%)
-- Gaps identified: {list}
-
-## Reframing Applied
-- {bullet}: {original} → {reframed} [Reason: {why}]
-...
-
-## Source Resumes Used
-- {resume1}: {N} bullets
-- {resume2}: {N} bullets
-...
-
-## Gaps Addressed
-
-### Before Experience Discovery:
-{Gap analysis showing initial state}
-
-### After Experience Discovery:
-{Gap analysis showing final state}
-
-### Remaining Gaps:
-{Any unresolved gaps with recommendations}
-
-## Key Differentiators for This Role
-{What makes user uniquely qualified}
-
-## Recommendations for Interview Prep
-- Stories to prepare
-- Questions to expect
-- Gaps to address
-```
-
-**Output:** `{Name}_{Company}_{Role}_Resume_Report.md`
-
-**Present to user:**
+**4.4 Present to user:**
 ```
 "Your tailored resume has been generated!
 
 FILES CREATED:
 - {Name}_{Company}_{Role}_Resume.md
 - {Name}_{Company}_{Role}_Resume.docx
-- {Name}_{Company}_{Role}_Resume_Report.md
-{- {Name}_{Company}_{Role}_Resume.pdf (if requested)}
+- {Name}_{Company}_{Role}_Resume.pdf
 
 QUALITY METRICS:
 - JD Coverage: {percentage}%
@@ -883,13 +823,12 @@ Which option?"
 
 1. **Move resume to library:**
    ```
-   Source: {current_directory}/{Name}_{Company}_{Role}_Resume.md
+   Source: {outputs}/{Name}_{Company}_{Role}_Resume.md
    Destination: {resume_library}/{Name}_{Company}_{Role}_Resume.md
 
    Also move:
    - .docx file
-   - .pdf file (if exists)
-   - _Report.md file
+   - .pdf file
    ```
 
 2. **Rebuild library database:**
@@ -962,10 +901,10 @@ Which option?"
 **If Option 3 (SAVE BUT DON'T ADD TO LIBRARY):**
 
 ```
-"Resume files saved to current directory:
+"Resume files saved to {outputs}:
 - {Name}_{Company}_{Role}_Resume.md
 - {Name}_{Company}_{Role}_Resume.docx
-- {Name}_{Company}_{Role}_Resume_Report.md
+- {Name}_{Company}_{Role}_Resume.pdf
 
 Not added to library - you can manually move later if desired."
 ```
