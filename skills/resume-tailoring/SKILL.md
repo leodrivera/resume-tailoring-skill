@@ -160,19 +160,23 @@ When multi-job mode is activated, see `multi-job-workflow.md` for complete workf
 
 **Always runs first - builds fresh resume database**
 
+**Strict path rule:** read only from the resolved library directory. Never wander into backups, archives, or sibling folders even if they look related. If the library is empty or missing, abort with a clear error.
+
 **Process:**
 
 1. **Locate resume directory:**
    ```
    User provides path OR default to ./resumes/
-   Validate directory exists
+   Validate directory exists. If missing, abort with:
+     "Resume library not found at {path}. Create it and add at least one *.md resume."
    ```
 
 2. **Scan for markdown files:**
    ```
    Use Glob tool: pattern="*.md" path={resume_directory}
+   Do NOT recurse into subdirectories unless the user explicitly asked.
    Count files found
-   Announce: "Building resume library... found {N} resumes"
+   Announce: "Building resume library from {resume_directory}... found {N} resumes"
    ```
 
 3. **Parse each resume:**
