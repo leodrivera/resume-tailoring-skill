@@ -26,7 +26,7 @@ This Claude Code skill generates high-quality, tailored resumes optimized for sp
 - **Deep Research:** Analyzes company culture, role requirements, and success profiles
 - **Experience Discovery:** Surfaces undocumented experiences through conversational branching interviews
 - **Smart Matching:** Uses confidence-scored content selection with transparent gap identification
-- **Multi-Format Output:** Generates professional MD, DOCX, PDF, and interview prep reports
+- **Multi-Format Output:** Generates professional MD, DOCX, and PDF (plus optional cover letter)
 - **Self-Improving:** Library grows with each successful resume
 
 ## Installation
@@ -67,26 +67,44 @@ This Claude Code skill generates high-quality, tailored resumes optimized for sp
 **Required:**
 - Claude Code with skills enabled
 - Existing resume library (at least 1-2 resumes in markdown format)
+- Python 3.10+ with `python-docx` (skill bootstraps `.venv` inside the skill directory on first run)
+- **LibreOffice** for DOCX → PDF conversion
+
+Install LibreOffice:
+```bash
+# Debian / Ubuntu / WSL
+sudo apt update && sudo apt install -y libreoffice
+
+# Fedora
+sudo dnf install -y libreoffice
+
+# macOS
+brew install --cask libreoffice
+
+# Verify
+libreoffice --version
+```
 
 **Optional but Recommended:**
 - WebSearch capability (for company research)
-- `document-skills` plugin (for DOCX/PDF generation)
 - 10+ resumes in your library for best results
 
 **Resume Library Setup:**
 
-Create a `resumes/` directory in your project:
+Create a `resumes/` directory in your project (gitignored by default):
 ```bash
-mkdir -p ~/resumes
+mkdir -p ./resumes
 ```
 
 Add your existing resumes in markdown format:
 ```
-~/resumes/
-├── Resume_Company1_Role1.md
-├── Resume_Company2_Role2.md
-└── Resume_General_2024.md
+./resumes/
+├── {YourName}_Company1_Role1_Resume.md
+├── {YourName}_Company2_Role2_Resume.md
+└── {YourName}_General_Resume.md
 ```
+
+Outputs default to `./outputs/` (also gitignored).
 
 ## Quick Start
 
@@ -96,13 +114,15 @@ Add your existing resumes in markdown format:
 "I want to apply for [Role] at [Company]. Here's the JD: [paste job description]"
 ```
 
+Add `"and a cover letter"` (or similar) to also generate a cover letter.
+
 **2. The skill will automatically:**
 1. Build library from existing resumes
 2. Research company and role
 3. Create optimized template (with checkpoint)
 4. Offer branching experience discovery
 5. Match content with confidence scores (with checkpoint)
-6. Generate MD + DOCX + PDF + Report
+6. Generate MD + DOCX + PDF (always); cover letter DOCX + PDF (if requested)
 7. Optionally update library
 
 **3. Review and approve:**
@@ -206,7 +226,7 @@ Phase 2.5: Experience Discovery (Optional, Branching)
    ↓
 Phase 3: Assembly (Matching + Scoring)
    ↓  [CHECKPOINT]
-Phase 4: Generation (MD + DOCX + PDF + Report)
+Phase 4: Generation (MD + DOCX + PDF, optional CoverLetter)
    ↓  [USER REVIEW]
 Phase 5: Library Update (Conditional)
 ```
@@ -261,7 +281,7 @@ RESULT:
 - Featured PM2 Azure Eng Systems experience
 - Discovered: VS Code extension, AI side projects
 - 92% JD coverage, 75% direct matches
-- Generated tailored resume + interview prep report
+- Generated tailored resume (MD + DOCX + PDF)
 ```
 
 ### Example 2: Career Transition
@@ -411,9 +431,14 @@ Contributions are welcome! Please follow these guidelines:
 - Check WebSearch capability is enabled
 - Skill will gracefully fall back to JD-only analysis
 
-**DOCX/PDF generation failing:**
-- Ensure `document-skills` plugin is installed
-- Skill will fall back to markdown-only output
+**DOCX generation failing:**
+- Verify `<skill_dir>/.venv` exists with `python-docx` installed (where `<skill_dir>` is the dir containing SKILL.md)
+- Bootstrap: `uv venv <skill_dir>/.venv --seed && <skill_dir>/.venv/bin/pip install python-docx`
+
+**PDF conversion failing:**
+- Verify LibreOffice installed: `libreoffice --version`
+- Install if missing (see Prerequisites)
+- Skill will keep DOCX and surface the LibreOffice error
 
 **Low match confidence:**
 - Try the Experience Discovery phase
