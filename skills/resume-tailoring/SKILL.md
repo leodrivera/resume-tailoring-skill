@@ -749,6 +749,8 @@ Wait for user approval before generation.
 - Section ordering
 - Typical length (1-page vs 2-page)
 
+Markdown inline bold (`**...**`) in bullets is supported end-to-end — it renders as Word bold via `add_bullet()` in `docx-generation-reference.md`. Use sparingly when there's a span the recruiter should not miss; skip when nothing rises above the rest of the bullet.
+
 **Output:** `{Name}_{Company}_{Role}_Resume.md`
 
 **4.2 DOCX Generation (always):**

@@ -241,15 +241,28 @@ def add_role_header(doc, company, title, dates, role_desc=None, first_in_section
 
 ## 9. Bullets
 
+Accepts inline markdown bold (`**text**`) — each `**...**` span renders as a Word bold run. Use to emphasize key metrics, scale indicators, percentages, or named systems. Same input string also writes to the `.md` output, keeping markdown and DOCX bolding in sync.
+
 ```python
+import re
+
+_BOLD_RE = re.compile(r'(\*\*[^*]+\*\*)')
+
 def add_bullet(doc, text):
     p = doc.add_paragraph(style='List Bullet')
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.left_indent = Inches(0.2)
     p.paragraph_format.line_spacing = Pt(13)
-    run = p.add_run(text)
-    set_font(run, size=10.5)
+    for part in _BOLD_RE.split(text):
+        if not part:
+            continue
+        if part.startswith('**') and part.endswith('**'):
+            run = p.add_run(part[2:-2])
+            set_font(run, size=10.5, bold=True)
+        else:
+            run = p.add_run(part)
+            set_font(run, size=10.5)
     return p
 ```
 
