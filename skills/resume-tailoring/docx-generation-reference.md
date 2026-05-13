@@ -230,9 +230,12 @@ def add_role_header(doc, company, title, dates, role_desc=None, first_in_section
         p3.paragraph_format.space_before = Pt(0)
         p3.paragraph_format.space_after = Pt(3)
         p3.paragraph_format.line_spacing = Pt(13)
+        p3.paragraph_format.keep_with_next = True   # stick to first bullet
         r = p3.add_run(role_desc)
         set_font(r, size=10.0, italic=True, color=(80, 80, 80))
 ```
+
+**Why `keep_with_next` on every role-header line:** prevents an orphaned role header at the bottom of a page (company + dates + description on page N, all bullets pushed to page N+1). All three header paragraphs are tagged so Word treats them as a unit anchored to the first bullet of the role.
 
 ---
 
