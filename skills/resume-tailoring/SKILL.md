@@ -32,13 +32,16 @@ Use this skill when:
 1. Job description (text or URL)
 2. Resume library location (defaults to `resumes/` in current directory)
 
+**Optional in initial request:**
+- Mention "cover letter" / "CL" / "covering letter" to also generate `_CoverLetter.docx` + `.pdf` alongside the resume.
+
 **Workflow:**
 1. Build library from existing resumes
 2. Research company/role
 3. Create template (with user checkpoint)
 4. Optional: Branching experience discovery
 5. Match content with confidence scoring
-6. Generate MD + DOCX + PDF + Report
+6. Generate MD + DOCX + PDF (and CoverLetter DOCX + PDF if requested)
 7. User review → Optional library update
 
 ## Implementation
@@ -769,7 +772,25 @@ If LibreOffice is not installed, instruct the user to install it (`sudo apt inst
 
 **Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.pdf`
 
-**4.4 Present to user:**
+**4.4 Cover Letter (CONDITIONAL — only if requested in initial prompt):**
+
+If the user's initial request mentioned "cover letter" / "CL" / "covering letter":
+
+1. **Compose 3-4 paragraphs** tailored to JD + success profile:
+   - Paragraph 1: greeting + role/company specificity (one sentence on why this company).
+   - Paragraph 2: why this role / strongest 2-3 evidence points from the matched resume bullets — quantified, no rehash of the resume itself.
+   - Paragraph 3: cultural fit / motivation / what the candidate brings beyond the bullets.
+   - Paragraph 4: close + signature.
+2. **Generate DOCX** reusing helpers from `docx-generation-reference.md`:
+   - Same name + contact header as the resume.
+   - Today's date, salutation ("Dear Hiring Team," / "Dear {Hiring Manager}," if name available).
+   - Body paragraphs via the existing body-paragraph helper (Calibri 10.5, 13pt line spacing).
+   - No bullets, no role headers, no section separators.
+3. **Convert to PDF** with the same `libreoffice --headless --convert-to pdf` command.
+
+**Output:** `{outputs}/{Name}_{Company}_{Role}_CoverLetter.docx` + `.pdf`
+
+**4.5 Present to user:**
 ```
 "Your tailored resume has been generated!
 
@@ -777,6 +798,8 @@ FILES CREATED:
 - {Name}_{Company}_{Role}_Resume.md
 - {Name}_{Company}_{Role}_Resume.docx
 - {Name}_{Company}_{Role}_Resume.pdf
+{- {Name}_{Company}_{Role}_CoverLetter.docx (if requested)}
+{- {Name}_{Company}_{Role}_CoverLetter.pdf  (if requested)}
 
 QUALITY METRICS:
 - JD Coverage: {percentage}%
@@ -829,6 +852,8 @@ Which option?"
    Also move:
    - .docx file
    - .pdf file
+
+   Cover letter files (if generated) stay in {outputs}/ — not added to library.
    ```
 
 2. **Rebuild library database:**
