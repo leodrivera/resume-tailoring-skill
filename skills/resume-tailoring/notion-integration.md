@@ -76,7 +76,7 @@ Example: `verve__data-engineer__2026-05-04`
 
 `notion-search` is semantic and cannot reliably match exact field values. Use this fallback strategy:
 
-1. Call `notion-search` with `query = {company_name}` (e.g. `"Agile Engine"`), `data_source_url = "collection://{data_source_id}"`.
+1. Call `notion-search` with `query = {company_name}` (e.g. `"Acme Corp"`), `data_source_url = "collection://{data_source_id}"`.
 2. For each result returned: call `notion-fetch` on the page ID and check the `Idempotency Key` property value.
 3. If a page's `Idempotency Key` matches → update that page (Step 5).
 4. If no match after scanning all results (or zero results) → create new page (Step 4).

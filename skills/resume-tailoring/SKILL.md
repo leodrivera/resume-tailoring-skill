@@ -765,6 +765,8 @@ uv venv <skill_dir>/.venv --seed
 <skill_dir>/.venv/bin/pip install python-docx
 ```
 
+Write generation script to `/tmp/` — `{outputs}/` holds only DOCX and PDF.
+
 **Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.docx`
 
 **4.3 PDF Generation (always):**
