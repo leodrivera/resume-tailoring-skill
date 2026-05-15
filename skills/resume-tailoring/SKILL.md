@@ -42,7 +42,8 @@ Use this skill when:
 4. Optional: Branching experience discovery
 5. Match content with confidence scoring
 6. Generate MD + DOCX + PDF (and CoverLetter DOCX + PDF if requested)
-7. User review → Optional library update
+7. Log application to Notion (graceful degradation if MCP unavailable)
+8. User review → Optional library update
 
 ## Implementation
 
@@ -751,7 +752,7 @@ Wait for user approval before generation.
 
 Markdown inline bold (`**...**`) in bullets is supported end-to-end — it renders as Word bold via `add_bullet()` in `docx-generation-reference.md`. Use sparingly when there's a span the recruiter should not miss; skip when nothing rises above the rest of the bullet.
 
-**Output:** `{Name}_{Company}_{Role}_Resume.md`
+**Output:** `{resume_library}/{Name}_{Company}_{Role}_Resume.md`
 
 **4.2 DOCX Generation (always):**
 
@@ -818,6 +819,10 @@ Review the files and let me know:
 3. Save but don't add to library"
 ```
 
+**4.6 Notion Save (always attempt):**
+
+Read `notion-integration.md` and follow the protocol. Notion failure never blocks generation — log warning and continue.
+
 ### Phase 5: Library Update (CONDITIONAL)
 
 **Goal:** Optionally add successful resume to library for future use
@@ -850,19 +855,7 @@ Which option?"
 
 **Process:**
 
-1. **Move resume to library:**
-   ```
-   Source: {outputs}/{Name}_{Company}_{Role}_Resume.md
-   Destination: {resume_library}/{Name}_{Company}_{Role}_Resume.md
-
-   Also move:
-   - .docx file
-   - .pdf file
-
-   Cover letter files (if generated) stay in {outputs}/ — not added to library.
-   ```
-
-2. **Rebuild library database:**
+1. **Rebuild library database:**
    ```
    Re-run Phase 0 library initialization
    Parse newly created resume
@@ -931,13 +924,12 @@ Which option?"
 
 **If Option 3 (SAVE BUT DON'T ADD TO LIBRARY):**
 
+```bash
+rm "{resume_library}/{Name}_{Company}_{Role}_Resume.md"
 ```
-"Resume files saved to {outputs}:
-- {Name}_{Company}_{Role}_Resume.md
-- {Name}_{Company}_{Role}_Resume.docx
-- {Name}_{Company}_{Role}_Resume.pdf
 
-Not added to library - you can manually move later if desired."
+```
+"DOCX and PDF saved to {outputs}/. MD removed from library."
 ```
 
 **Benefits of Library Update:**
