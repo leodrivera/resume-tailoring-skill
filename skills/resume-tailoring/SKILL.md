@@ -752,7 +752,9 @@ Wait for user approval before generation.
 
 Markdown inline bold (`**...**`) in bullets is supported end-to-end — it renders as Word bold via `add_bullet()` in `docx-generation-reference.md`. Use sparingly when there's a span the recruiter should not miss; skip when nothing rises above the rest of the bullet.
 
-**Output:** `{resume_library}/{Name}_{Company}_{Role}_Resume.md`
+**File base:** `{Name}_{Company}_{JobId}_{Role}` — omit `{JobId}` segment when JD has no job ID. Use CamelCase slugs, no spaces or special chars (e.g. `ID50062`, `SeniorDataEngineer`). `{Company}` is always the posting company (AgileEngine, not the end client).
+
+**Output:** `{resume_library}/{Name}_{Company}_{JobId}_{Role}_Resume.md`
 
 **4.2 DOCX Generation (always):**
 
@@ -767,19 +769,19 @@ uv venv <skill_dir>/.venv --seed
 
 Write generation script to `/tmp/` — `{outputs}/` holds only DOCX and PDF.
 
-**Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.docx`
+**Output:** `{outputs}/{Name}_{Company}_{JobId}_{Role}_Resume.docx`
 
 **4.3 PDF Generation (always):**
 
 Convert DOCX → PDF with LibreOffice headless. Single direct command, no fallback engine, no searchable check:
 
 ```bash
-libreoffice --headless --convert-to pdf --outdir {outputs} {outputs}/{Name}_{Company}_{Role}_Resume.docx
+libreoffice --headless --convert-to pdf --outdir {outputs} {outputs}/{Name}_{Company}_{JobId}_{Role}_Resume.docx
 ```
 
 If LibreOffice is not installed, instruct the user to install it (`sudo apt install libreoffice` / `brew install --cask libreoffice` / `sudo dnf install libreoffice`) and keep the DOCX in place.
 
-**Output:** `{outputs}/{Name}_{Company}_{Role}_Resume.pdf`
+**Output:** `{outputs}/{Name}_{Company}_{JobId}_{Role}_Resume.pdf`
 
 **4.4 Cover Letter (CONDITIONAL — only if requested in initial prompt):**
 
@@ -797,18 +799,18 @@ If the user's initial request mentioned "cover letter" / "CL" / "covering letter
    - No bullets, no role headers, no section separators.
 3. **Convert to PDF** with the same `libreoffice --headless --convert-to pdf` command.
 
-**Output:** `{outputs}/{Name}_{Company}_{Role}_CoverLetter.docx` + `.pdf`
+**Output:** `{outputs}/{Name}_{Company}_{JobId}_{Role}_CoverLetter.docx` + `.pdf`
 
 **4.5 Present to user:**
 ```
 "Your tailored resume has been generated!
 
 FILES CREATED:
-- {Name}_{Company}_{Role}_Resume.md
-- {Name}_{Company}_{Role}_Resume.docx
-- {Name}_{Company}_{Role}_Resume.pdf
-{- {Name}_{Company}_{Role}_CoverLetter.docx (if requested)}
-{- {Name}_{Company}_{Role}_CoverLetter.pdf  (if requested)}
+- {Name}_{Company}_{JobId}_{Role}_Resume.md
+- {Name}_{Company}_{JobId}_{Role}_Resume.docx
+- {Name}_{Company}_{JobId}_{Role}_Resume.pdf
+{- {Name}_{Company}_{JobId}_{Role}_CoverLetter.docx (if requested)}
+{- {Name}_{Company}_{JobId}_{Role}_CoverLetter.pdf  (if requested)}
 
 QUALITY METRICS:
 - JD Coverage: {percentage}%
@@ -865,6 +867,7 @@ Which option?"
    Update keyword/theme indices
    Tag with metadata:
      - target_company: {Company}
+     - target_job_id: {JobId}
      - target_role: {Role}
      - generated_date: {timestamp}
      - jd_coverage: {percentage}
@@ -874,7 +877,7 @@ Which option?"
 3. **Preserve generation metadata:**
    ```json
    {
-     "resume_id": "{Name}_{Company}_{Role}",
+     "resume_id": "{Name}_{Company}_{JobId}_{Role}",
      "generated": "{timestamp}",
      "source_resumes": ["{resume1}", "{resume2}"],
      "reframings": [
@@ -927,7 +930,7 @@ Which option?"
 **If Option 3 (SAVE BUT DON'T ADD TO LIBRARY):**
 
 ```bash
-rm "{resume_library}/{Name}_{Company}_{Role}_Resume.md"
+rm "{resume_library}/{Name}_{Company}_{JobId}_{Role}_Resume.md"
 ```
 
 ```

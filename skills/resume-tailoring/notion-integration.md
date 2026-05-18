@@ -68,15 +68,20 @@ Never block generation for any branch above.
 
 ## Step 2 — Compute idempotency key
 
-Pattern: `${company_slug}__${role_slug}__${%Y-%m-%d}`
+**With job ID (preferred):** `${company_slug}__${job_id}__${%Y-%m-%d}`
+**Without job ID (fallback):** `${company_slug}__${role_slug}__${%Y-%m-%d}`
 
-Example: `verve__data-engineer__2026-05-04`
+Use the posting company slug (e.g. `agile-engine`), not the client company, so keys are stable regardless of whether client name is known.
+
+Examples:
+- `agile-engine__id50062__2026-05-15`
+- `verve__data-engineer__2026-05-04`
 
 ## Step 3 — Check for existing page
 
 `notion-search` is semantic and cannot reliably match exact field values. Use this fallback strategy:
 
-1. Call `notion-search` with `query = {company_name}` (e.g. `"Acme Corp"`), `data_source_url = "collection://{data_source_id}"`.
+1. Call `notion-search` with `query = {company_name}` (use client company name if provided; else posting company name), `data_source_url = "collection://{data_source_id}"`.
 2. For each result returned: call `notion-fetch` on the page ID and check the `Idempotency Key` property value.
 3. If a page's `Idempotency Key` matches → update that page (Step 5).
 4. If no match after scanning all results (or zero results) → create new page (Step 4).
@@ -90,20 +95,22 @@ Call `notion-create-pages` with `parent.type = "data_source_id"` and `parent.dat
 | Field | Notion property | Notion type | Value |
 |-------|----------------|-------------|-------|
 | application date | `Application Date` | date | today (ISO 8601) |
-| company | `Company` | title | company display name |
+| company | `Company` | title | client company name if provided; else posting company name |
 | role | `Role` | rich_text | job title from JD |
 | coverage % | `Coverage %` | number | integer 0–100 |
-| notes | `Notes` | rich_text | top gaps summary (≤200 chars) |
+| notes | `Notes` | rich_text | `Via {posting_company} · {job_id} · ` + top gaps summary (≤200 chars total) when client differs from posting company; else top gaps only |
 | resume path | `Resume URL` | url | absolute path to generated .docx |
 | response | `Response` | select | `pending` |
 
 Always include `Idempotency Key` (rich_text) regardless of other fields.
 
+**Page body — Job Description:** After setting properties, add the full JD text as page body content. Use a heading block (`"Job Description"`) followed by paragraph blocks containing the JD verbatim. Split into ≤2000-char chunks if needed — Notion block limit per request. If the JD was fetched from a URL rather than pasted inline, include the source URL as the first line before the JD text.
+
 If a property doesn't exist on the target DB: skip silently, log `Notion: skipped missing property "{name}"`. Required minimum: `Company`, `Idempotency Key`. If either missing → fall through to Step 6 schema-mismatch warning.
 
 ## Step 5 — Update existing page
 
-Call `notion-update-page` with same property values as Step 4. Overwrites all mapped fields.
+Call `notion-update-page` with same property values as Step 4. Overwrites all mapped fields. Re-append the JD body blocks only if the page body is empty (to avoid duplicating content on retry).
 
 ## Step 6 — Graceful degradation
 
