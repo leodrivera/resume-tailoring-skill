@@ -760,7 +760,7 @@ Markdown inline bold (`**...**`) in bullets is supported end-to-end — it rende
 
 Read `skills/resume-tailoring/docx-generation-reference.md` for the authoritative python-docx helpers (imports, margins, fonts, OOXML hyperlink helper, section separator, role header, bullets, skill rows, education lines, document structure order).
 
-Use the skill-local venv: `<skill_dir>/.venv/bin/python <script>`, where `<skill_dir>` is the directory containing this SKILL.md. Bootstrap if missing:
+Use the skill-local venv: `<skill_dir>/.venv/bin/python <script>`, where `<skill_dir>` is the base directory announced by the Skill tool at load time. Bootstrap if missing:
 
 ```bash
 uv venv <skill_dir>/.venv --seed

@@ -14,7 +14,7 @@ All numeric values (fonts, margins, colors, spacing) and layout order are inline
 
 ## 0. Environment
 
-Skill-local venv. `<skill_dir>` = directory containing SKILL.md.
+Skill-local venv. `<skill_dir>` = base directory announced by the Skill tool at load time (e.g. `~/.claude/skills/resume-tailoring`). Do not resolve from the repo path.
 
 ```bash
 # Run:
