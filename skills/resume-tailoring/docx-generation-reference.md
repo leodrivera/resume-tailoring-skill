@@ -288,13 +288,23 @@ def add_skill_row(doc, label, value):
 
 ## 11. Body paragraphs (summary etc.)
 
+Accepts inline markdown bold (`**text**`) same as `add_bullet()` — reuses `_BOLD_RE` from section 9.
+
 ```python
-p = doc.add_paragraph()
-p.paragraph_format.space_before = Pt(0)
-p.paragraph_format.space_after = Pt(4)
-p.paragraph_format.line_spacing = Pt(13)
-r = p.add_run(text)
-set_font(r, size=10.5)
+def add_body_paragraph(doc, text):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.line_spacing = Pt(13)
+    for part in _BOLD_RE.split(text):
+        if not part:
+            continue
+        if part.startswith('**') and part.endswith('**'):
+            run = p.add_run(part[2:-2])
+            set_font(run, size=10.5, bold=True)
+        else:
+            run = p.add_run(part)
+            set_font(run, size=10.5)
 ```
 
 ---
