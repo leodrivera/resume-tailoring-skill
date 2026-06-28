@@ -827,6 +827,15 @@ Review the files and let me know:
 
 Read `notion-integration.md` and follow the protocol. Notion failure never blocks generation — log warning and continue.
 
+**4.7 Copy to temporary (always):**
+
+Copy the generated PDF to `{outputs}/temporary/Leonardo_Rivera_Resume.pdf`, creating the `temporary/` directory if it doesn't exist. Overwrites any existing file silently.
+
+```bash
+mkdir -p {outputs}/temporary
+cp {outputs}/{Name}_{Company}_{JobId}_{Role}_Resume.pdf {outputs}/temporary/Leonardo_Rivera_Resume.pdf
+```
+
 ### Phase 5: Library Update (CONDITIONAL)
 
 **Goal:** Optionally add successful resume to library for future use
